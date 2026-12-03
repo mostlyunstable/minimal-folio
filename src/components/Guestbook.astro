@@ -1,0 +1,372 @@
+---
+import PixelGlobe from './PixelGlobe.astro';
+import RetroLaptop from './RetroLaptop.astro';
+
+// Set PUBLIC_GUESTBOOK_API in .env to connect a backend (see worker/README.md).
+const api = (import.meta.env.PUBLIC_GUESTBOOK_API || '').replace(/\/$/, '');
+---
+
+<section class="section gb" id="guestbook" aria-labelledby="gb-title" data-api={api}>
+  <div class="scene">
+    <div class="globe-wrap"><PixelGlobe /></div>
+    <div class="link" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <RetroLaptop />
+  </div>
+
+  <h2 class="hello" id="gb-title">Hello, World</h2>
+  <p class="sub mono">Notes from everyone who found their way<br class="br" /> to this corner of the internet.</p>
+
+  <div class="cta">
+    <button class="pixel-btn" type="button" data-open aria-expanded="false" aria-controls="gb-form" disabled
+      >Leave a Note</button
+    >
+    <p class="offline mono" data-offline hidden>
+      The guestbook isn't connected yet, so notes can't be saved. It'll open soon.
+    </p>
+  </div>
+
+  <form class="form" id="gb-form" data-form hidden novalidate>
+    <div class="field">
+      <label for="gb-name" class="mono">Name</label>
+      <input id="gb-name" name="name" type="text" maxlength="40" required autocomplete="name" />
+    </div>
+    <div class="field">
+      <label for="gb-msg" class="mono">Message <span data-count>0/280</span></label>
+      <textarea id="gb-msg" name="message" rows="3" maxlength="280" required></textarea>
+    </div>
+    <!-- honeypot: real people never see or fill this -->
+    <div class="hp" aria-hidden="true">
+      <label for="gb-website">Website</label>
+      <input id="gb-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+    <div class="row">
+      <p class="msg mono" data-msg role="status" aria-live="polite"></p>
+      <button class="pixel-btn" type="submit" data-submit>Sign</button>
+    </div>
+  </form>
+
+  <ul class="notes" data-notes aria-label="Guestbook notes"></ul>
+  <p class="empty mono" data-empty hidden>No notes yet. Be the first.</p>
+</section>
+
+<script>
+  type Entry = { id: string; name: string; message: string; createdAt: string };
+
+  const root = document.querySelector<HTMLElement>('#guestbook')!;
+  const api = root.dataset.api;
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const openBtn = $<HTMLButtonElement>('[data-open]');
+  const form = $<HTMLFormElement>('[data-form]');
+  const list = $<HTMLUListElement>('[data-notes]');
+  const msg = $<HTMLParagraphElement>('[data-msg]');
+  const COOLDOWN_KEY = 'gb-last-post';
+  const COOLDOWN = 60_000;
+  let openedAt = 0;
+
+  // Small symmetric pixel avatar from the name, so every note gets a face.
+  function avatar(name: string) {
+    let h = 2166136261;
+    for (const c of name) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    let px = '';
+    for (let y = 0; y < 6; y++)
+      for (let x = 0; x < 3; x++) {
+        if ((h >>> ((y * 3 + x) % 31)) & 1) {
+          px += `<rect x="${x + 1}" y="${y + 1}" width="1" height="1"/><rect x="${6 - x}" y="${y + 1}" width="1" height="1"/>`;
+        }
+      }
+    return `<svg viewBox="0 0 8 8" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true"><rect width="8" height="8" fill="#2e2e2d"/><g fill="#d9d9d6">${px}</g></svg>`;
+  }
+
+  const esc = (s: string) =>
+    s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+  const when = (iso: string) => {
+    const d = new Date(iso);
+    return isNaN(+d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
+  function card(e: Entry) {
+    return `<li class="note">
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <div class="who">${avatar(e.name)}<div><strong>${esc(e.name)}</strong><time datetime="${esc(e.createdAt)}">${when(e.createdAt)}</time></div></div>
+      <p>${esc(e.message)}</p>
+    </li>`;
+  }
+
+  function render(entries: Entry[]) {
+    list.innerHTML = entries.map(card).join('');
+    $('[data-empty]').hidden = entries.length > 0;
+  }
+
+  async function load() {
+    try {
+      const res = await fetch(`${api}/entries`);
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      render(Array.isArray(data.entries) ? data.entries : []);
+      openBtn.disabled = false;
+    } catch {
+      const off = $('[data-offline]');
+      off.textContent = "Couldn't load the guestbook right now. Try again in a bit.";
+      off.hidden = false;
+    }
+  }
+
+  function validate(name: string, message: string) {
+    if (name.length < 1 || name.length > 40) return 'Add a name (up to 40 characters).';
+    if (message.length < 2 || message.length > 280) return 'Write a short note (2–280 characters).';
+    if (/https?:\/\/|www\./i.test(message)) return 'Links are switched off to keep spam out.';
+    return '';
+  }
+
+  if (!api) {
+    // Be honest: nothing would be saved, so don't offer the form.
+    $('[data-offline]').hidden = false;
+  } else {
+    load();
+
+    openBtn.addEventListener('click', () => {
+      const open = form.hidden;
+      form.hidden = !open;
+      openBtn.setAttribute('aria-expanded', String(open));
+      openBtn.textContent = open ? 'Close' : 'Leave a Note';
+      if (open) {
+        openedAt = Date.now();
+        form.querySelector<HTMLInputElement>('input[name=name]')!.focus();
+      }
+    });
+
+    const ta = form.querySelector<HTMLTextAreaElement>('textarea')!;
+    ta.addEventListener('input', () => ($('[data-count]').textContent = `${ta.value.length}/280`));
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(form);
+      const name = String(fd.get('name') || '').trim();
+      const message = String(fd.get('message') || '').trim();
+      const website = String(fd.get('website') || '');
+
+      const err = validate(name, message);
+      if (err) return void (msg.textContent = err);
+
+      const last = Number(localStorage.getItem(COOLDOWN_KEY) || 0);
+      if (Date.now() - last < COOLDOWN) return void (msg.textContent = 'You just signed. Give it a minute.');
+
+      const btn = $<HTMLButtonElement>('[data-submit]');
+      btn.disabled = true;
+      msg.textContent = 'Saving…';
+      try {
+        const res = await fetch(`${api}/entries`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, message, website, elapsed: Date.now() - openedAt }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+        localStorage.setItem(COOLDOWN_KEY, String(Date.now()));
+        if (data.entry) {
+          list.insertAdjacentHTML('afterbegin', card(data.entry));
+          $('[data-empty]').hidden = true;
+        }
+        form.reset();
+        $('[data-count]').textContent = '0/280';
+        msg.textContent = 'Saved. Thanks for stopping by.';
+      } catch (e) {
+        msg.textContent = e instanceof Error ? e.message : 'Something went wrong. Try again.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .gb {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .scene {
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 3vw, 40px);
+    margin-bottom: 40px;
+  }
+  .globe-wrap {
+    --size: clamp(110px, 14vw, 156px);
+  }
+  .link {
+    display: flex;
+    gap: 9px;
+  }
+  .link i {
+    width: 10px;
+    height: 10px;
+    background: #3d3d3c;
+  }
+  .link i:last-child {
+    background: var(--text);
+  }
+
+  .hello {
+    margin: 0;
+    font-family: var(--pixel);
+    font-weight: 700;
+    font-size: clamp(40px, 5vw, 60px);
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+  .sub {
+    margin: 16px 0 28px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+  .offline {
+    margin: 16px auto 0;
+    max-width: 340px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .form {
+    width: min(520px, 100%);
+    margin-top: 28px;
+    text-align: left;
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    padding: 22px;
+  }
+  .field + .field {
+    margin-top: 14px;
+  }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-2);
+    margin-bottom: 6px;
+  }
+  input,
+  textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    padding: 10px 12px;
+    font-size: 16px;
+    border-radius: 0;
+    resize: vertical;
+    transition: border-color 0.15s ease;
+  }
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--text-2);
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .msg {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-2);
+  }
+
+  .notes {
+    list-style: none;
+    margin: 72px 0 0;
+    padding: 0;
+    width: min(800px, 100%);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    text-align: left;
+  }
+  .notes :global(.note) {
+    position: relative;
+    background: var(--bg-raised);
+    padding: 26px 22px 24px;
+    align-self: start;
+  }
+  .notes :global(.corner) {
+    position: absolute;
+    top: 6px;
+    width: 9px;
+    height: 9px;
+    border: 1px solid #555;
+  }
+  .notes :global(.tl) {
+    left: 6px;
+  }
+  .notes :global(.tr) {
+    right: 6px;
+    background: repeating-linear-gradient(135deg, #555 0 1px, transparent 1px 3px);
+  }
+  .notes :global(.who) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .notes :global(.who strong) {
+    display: block;
+    font-family: var(--pixel);
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: 0.03em;
+  }
+  .notes :global(time) {
+    display: block;
+    font-family: var(--mono);
+    font-weight: 300;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .notes :global(p) {
+    margin: 16px 0 0;
+    font-size: 18px;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  .empty {
+    margin-top: 40px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 640px) {
+    .br {
+      display: none;
+    }
+    .sub {
+      max-width: 300px;
+    }
+    .scene :global(.laptop) {
+      --w: 270px;
+    }
+    .scene {
+      flex-direction: column;
+      gap: 18px;
+    }
+    .link {
+      flex-direction: column;
+    }
+    .notes {
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 48px;
+    }
+  }
+</style>

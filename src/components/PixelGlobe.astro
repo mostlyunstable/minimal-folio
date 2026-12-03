@@ -1,0 +1,61 @@
+---
+// Static pixel globe, centred on India. Generated at build time: zero runtime cost.
+import DottedMap from 'dotted-map';
+
+const H = 30;
+const map = new DottedMap({
+  height: H,
+  grid: 'vertical',
+  projection: { name: 'orthographic', center: { lat: 18, lng: 72 } },
+});
+const land = map.getPoints();
+const W = map.image.width;
+const landSet = new Set(land.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`));
+
+// Disc of ocean pixels, dithered darker towards the right edge (a cheap "light from the left").
+const S = 30; // canvas size in pixels
+const cx = (S - 1) / 2;
+const cy = (S - 1) / 2;
+const r = S / 2;
+const ox = Math.round((S - W) / 2);
+const oy = Math.round((S - H) / 2) + 1;
+
+const rects: { x: number; y: number; c: string }[] = [];
+for (let y = 0; y < S; y++) {
+  for (let x = 0; x < S; x++) {
+    const dx = x - cx;
+    const dy = y - cy;
+    const d = Math.hypot(dx, dy);
+    if (d > r) continue;
+    const isLand = landSet.has(`${x - ox},${y - oy}`);
+    const shade = (dx / r + 1) / 2 + d / r / 4; // 0 = lit, ~1.25 = dark edge
+    if (isLand) {
+      rects.push({ x, y, c: shade > 1.05 && (x + y) % 2 ? '#9a9a97' : '#ececea' });
+    } else {
+      // ocean: checkerboard dither on the lit half, sparse on the dark side
+      const on = shade < 0.75 ? (x + y) % 2 === 0 : shade < 1 ? x % 2 === 0 && y % 2 === 0 : false;
+      if (on) rects.push({ x, y, c: '#6a6a68' });
+    }
+    if (d > r - 1 && d <= r && !isLand && (x + y) % 2 === 1) rects.push({ x, y, c: '#ececea' });
+  }
+}
+---
+
+<svg
+  class="globe"
+  viewBox={`0 0 ${S} ${S}`}
+  width={S * 5}
+  height={S * 5}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+>
+  {rects.map((p) => <rect x={p.x} y={p.y} width="1" height="1" fill={p.c} />)}
+</svg>
+
+<style>
+  .globe {
+    width: var(--size, 150px);
+    height: auto;
+    image-rendering: pixelated;
+  }
+</style>

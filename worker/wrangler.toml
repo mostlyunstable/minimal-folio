@@ -1,0 +1,11 @@
+# Cloudflare Worker for the guestbook. See README.md in this folder.
+name = "mayank-guestbook"
+main = "guestbook.js"
+compatibility_date = "2026-12-01"
+
+# Filled in by `npx wrangler kv namespace create GUESTBOOK`.
+kv_namespaces = [{ binding = "GUESTBOOK", id = "REPLACE_WITH_KV_ID" }]
+
+[vars]
+# Sites allowed to post notes, comma separated. Add the live URL once the site is deployed.
+ALLOWED_ORIGIN = "http://localhost:4321"

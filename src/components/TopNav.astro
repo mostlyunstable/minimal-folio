@@ -1,0 +1,112 @@
+---
+import Icon from './Icon.astro';
+import { githubUrl } from '../config/site';
+const links = [
+  { id: 'work', label: 'Work' },
+  { id: 'about', label: 'About' },
+  { id: 'writing', label: 'Writing' },
+  { id: 'guestbook', label: 'Guestbook' },
+];
+---
+
+<header class="topnav" aria-label="Quick links">
+  <nav class="row">
+    <div class="left">
+      <a class="mark" href="/#home" aria-label="Back to top">
+        <svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"
+          ><path fill="currentColor" d="M0 1h8v6H0zM1 2v4h6V2z M2 3h1v1H2zM3 4h2v1H3zM5 3h1v1H5z"></path></svg
+        >
+      </a>
+      {
+        links.map((l) => (
+          <a href={`/#${l.id}`} data-nav={l.id}>
+            {l.label}
+          </a>
+        ))
+      }
+    </div>
+    <div class="right">
+      <a href="/#contact"><Icon name="mail" size={15} />Get in Touch</a>
+      <a href={githubUrl} target="_blank" rel="noopener"><Icon name="github" size={15} />GitHub</a>
+    </div>
+  </nav>
+</header>
+
+<style>
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    background: rgba(27, 27, 27, 0.86);
+    backdrop-filter: saturate(1.2) blur(6px);
+    -webkit-backdrop-filter: saturate(1.2) blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .row {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--gutter);
+    font-family: var(--pixel);
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+  }
+  .left,
+  .right {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+  }
+  a {
+    color: var(--text);
+    opacity: 0.82;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    position: relative;
+    transition: opacity 0.15s ease;
+  }
+  a:hover,
+  a.is-active {
+    opacity: 1;
+  }
+  a.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -5px;
+    height: 1px;
+    background: var(--text);
+  }
+  .mark {
+    opacity: 1;
+  }
+  .right :global(svg) {
+    transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    /* The little pixel face hops in whole pixels. */
+    .mark:hover svg {
+      animation: pixel-hop 0.5s steps(1, end) both;
+    }
+    .right a:hover :global(svg) {
+      transform: translateY(-2px) rotate(-8deg);
+    }
+  }
+  @keyframes pixel-hop {
+    0% { transform: translateY(0); }
+    25% { transform: translateY(-2px); }
+    50% { transform: translateY(-4px); }
+    75% { transform: translateY(-2px); }
+    100% { transform: translateY(0); }
+  }
+
+  @media (max-width: 960px) {
+    .topnav {
+      display: none;
+    }
+  }
+</style>

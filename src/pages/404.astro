@@ -1,0 +1,77 @@
+---
+import Page from '../layouts/Page.astro';
+import PixelCat from '../components/PixelCat.astro';
+---
+
+<Page title="Page not found" description="This page doesn't exist.">
+  <section class="section lost" data-wake>
+    <p class="code" aria-hidden="true">404</p>
+    <h1 class="title display">This page wandered off.</h1>
+    <p class="note">
+      The link might be old, or there's a typo in it. The cat didn't see where it went either.
+    </p>
+
+    <div class="scene">
+      <PixelCat px={7} />
+      <span class="floor" aria-hidden="true"></span>
+    </div>
+
+    <p class="links">
+      <a class="arrow-link" href="/"><span class="arrow">←</span> Back home</a>
+      <a class="arrow-link" href="/#work">See my work <span class="arrow">→</span></a>
+    </p>
+  </section>
+</Page>
+
+<style>
+  .lost {
+    min-height: calc(100vh - 40px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .code {
+    margin: 0 0 12px;
+    font-family: var(--pixel);
+    font-size: clamp(64px, 10vw, 140px);
+    line-height: 1;
+    color: #363635;
+  }
+  .title {
+    margin: 0;
+    font-size: clamp(36px, 5.4vw, 76px);
+  }
+  .note {
+    margin: 20px 0 0;
+    max-width: 460px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+  .scene {
+    margin: clamp(40px, 7vh, 72px) 0 0;
+    width: max-content;
+  }
+  .floor {
+    display: block;
+    height: 2px;
+    margin-top: -1px;
+    width: calc(100% + 48px);
+    margin-left: -24px;
+    background: var(--line-strong);
+  }
+  .links {
+    margin: clamp(32px, 5vh, 48px) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+  }
+  .links a:first-child:hover .arrow {
+    transform: translateX(-4px);
+  }
+  @media (max-width: 640px) {
+    .note {
+      font-size: 17px;
+    }
+  }
+</style>

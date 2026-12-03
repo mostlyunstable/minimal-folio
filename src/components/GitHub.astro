@@ -1,0 +1,325 @@
+---
+import { site, githubUrl } from '../config/site';
+---
+
+<section class="section gh" id="github" aria-labelledby="gh-title" data-user={site.githubUsername}>
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="section-title" id="gh-title">GitHub</h2>
+      <a class="arrow-link" href={githubUrl} target="_blank" rel="noopener"
+        >github.com/{site.githubUsername} <span class="arrow">↗</span></a
+      >
+    </div>
+
+    <p class="intro">Most of what I build ends up here. This is the real activity from my public profile.</p>
+
+    <dl class="stats" aria-live="polite">
+      <div><dt class="label">Contributions, last year</dt><dd data-stat="total">—</dd></div>
+      <div><dt class="label">Public repositories</dt><dd data-stat="repos">—</dd></div>
+      <div><dt class="label">Followers</dt><dd data-stat="followers">—</dd></div>
+    </dl>
+
+    <figure class="cal" data-cal>
+      <div class="scroller">
+        <div class="months mono" data-months aria-hidden="true"></div>
+        <div class="grid is-loading" data-grid role="img" aria-label="GitHub contribution calendar, loading">
+        </div>
+      </div>
+      <figcaption class="foot mono">
+        <span data-status>Loading contributions…</span>
+        <span class="legend" aria-hidden="true">
+          Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More
+        </span>
+      </figcaption>
+    </figure>
+
+    <p class="fallback mono" data-fallback hidden>
+      Couldn't reach GitHub just now. You can see everything on <a href={githubUrl} target="_blank" rel="noopener"
+        >my profile ↗</a
+      >.
+    </p>
+  </div>
+</section>
+
+<script>
+  type Day = { date: string; count: number; level: number };
+
+  const root = document.querySelector<HTMLElement>('#github');
+  const user = root?.dataset.user;
+
+  const cacheGet = (k: string) => {
+    try {
+      const raw = sessionStorage.getItem(k);
+      if (!raw) return null;
+      const { t, v } = JSON.parse(raw);
+      return Date.now() - t < 60 * 60 * 1000 ? v : null;
+    } catch {
+      return null;
+    }
+  };
+  const cacheSet = (k: string, v: unknown) => {
+    try {
+      sessionStorage.setItem(k, JSON.stringify({ t: Date.now(), v }));
+    } catch {}
+  };
+
+  async function getJSON(url: string, key: string) {
+    const hit = cacheGet(key);
+    if (hit) return hit;
+    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error(`${res.status}`);
+    const data = await res.json();
+    cacheSet(key, data);
+    return data;
+  }
+
+  const fmt = (n: number) => new Intl.NumberFormat('en-IN').format(n);
+  const set = (name: string, val: string) => {
+    const el = root?.querySelector(`[data-stat="${name}"]`);
+    if (el) el.textContent = val;
+  };
+
+  function renderCalendar(days: Day[]) {
+    const grid = root!.querySelector<HTMLElement>('[data-grid]')!;
+    const monthsEl = root!.querySelector<HTMLElement>('[data-months]')!;
+    // pad so the first column starts on Sunday, like GitHub
+    const first = new Date(days[0].date + 'T00:00:00');
+    const pad = first.getDay();
+    const cells: string[] = [];
+    for (let i = 0; i < pad; i++) cells.push('<i class="pad"></i>');
+    const months: string[] = [];
+    let lastMonth = -1;
+    days.forEach((d, i) => {
+      const dt = new Date(d.date + 'T00:00:00');
+      const col = Math.floor((i + pad) / 7);
+      if (dt.getDate() <= 7 && dt.getDay() === 0 && dt.getMonth() !== lastMonth) {
+        lastMonth = dt.getMonth();
+        months.push(
+          `<span style="grid-column:${col + 1}">${dt.toLocaleString('en', { month: 'short' })}</span>`,
+        );
+      }
+      const label = `${d.count} contribution${d.count === 1 ? '' : 's'} on ${dt.toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+      cells.push(`<i class="l${Math.min(d.level, 4)}" style="--c:${col}" title="${label}"></i>`);
+    });
+    const cols = Math.ceil((days.length + pad) / 7);
+    grid.style.setProperty('--cols', String(cols));
+    monthsEl.style.setProperty('--cols', String(cols));
+    grid.innerHTML = cells.join('');
+    monthsEl.innerHTML = months.join('');
+    grid.classList.remove('is-loading');
+    // on narrow screens the calendar scrolls; start at the most recent weeks
+    const scroller = root!.querySelector<HTMLElement>('.scroller')!;
+    scroller.scrollLeft = scroller.scrollWidth;
+  }
+
+  async function load() {
+    if (!root || !user) return;
+    const status = root.querySelector('[data-status]')!;
+    const [profile, contrib] = await Promise.allSettled([
+      getJSON(`https://api.github.com/users/${user}`, `gh-user-${user}`),
+      // Public contribution data (mirrors the calendar on the GitHub profile page).
+      getJSON(`https://github-contributions-api.jogruber.de/v4/${user}?y=last`, `gh-contrib-${user}`),
+    ]);
+
+    if (profile.status === 'fulfilled') {
+      set('repos', fmt(profile.value.public_repos));
+      set('followers', fmt(profile.value.followers));
+    }
+
+    if (contrib.status === 'fulfilled' && Array.isArray(contrib.value?.contributions)) {
+      const total = contrib.value.total?.lastYear;
+      if (typeof total === 'number') set('total', fmt(total));
+      renderCalendar(contrib.value.contributions);
+      const grid = root.querySelector('[data-grid]')!;
+      grid.setAttribute(
+        'aria-label',
+        `GitHub contribution calendar: ${typeof total === 'number' ? fmt(total) : 'several'} contributions in the last year`,
+      );
+      status.textContent = 'Last 12 months, from my public GitHub profile';
+    } else {
+      root.querySelector<HTMLElement>('[data-cal]')!.hidden = true;
+    }
+
+    if (profile.status === 'rejected' && contrib.status === 'rejected') {
+      root.querySelector<HTMLElement>('.stats')!.hidden = true;
+      root.querySelector<HTMLElement>('[data-fallback]')!.hidden = false;
+    }
+  }
+
+  // Only fetch once the section gets close to the viewport.
+  if (root) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          load().catch(() => {
+            root.querySelector<HTMLElement>('[data-fallback]')!.hidden = false;
+          });
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    io.observe(root);
+  }
+
+</script>
+
+
+<style>
+  .intro {
+    margin: -36px 0 48px;
+    max-width: 520px;
+    color: var(--text-2);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0 0 48px;
+    border-top: 1px solid var(--line);
+  }
+  .stats > div {
+    padding: 20px 24px 0 0;
+  }
+  .stats > div:not(:first-child) {
+    padding-left: 24px;
+    border-left: 1px solid var(--line);
+  }
+  .stats dt {
+    font-size: 13px;
+  }
+  .stats dd {
+    margin: 6px 0 0;
+    font-size: clamp(36px, 4.4vw, 56px);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cal {
+    margin: 0;
+  }
+  .scroller {
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: #333 transparent;
+  }
+  .months,
+  .grid {
+    --gap: 3px;
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 53), minmax(0, 1fr));
+    gap: var(--gap);
+    width: 100%;
+    min-width: 640px;
+  }
+  .months {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    height: 14px;
+  }
+  .months :global(span) {
+    grid-row: 1;
+    white-space: nowrap;
+  }
+  .grid {
+    grid-template-rows: repeat(7, auto);
+    grid-auto-flow: column;
+  }
+  .grid.is-loading {
+    /* faint placeholder so the layout doesn't jump */
+    aspect-ratio: 53 / 7;
+    background: #202020;
+  }
+  .grid :global(i) {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 2px;
+  }
+  .legend i {
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+  .grid :global(.pad) {
+    visibility: hidden;
+  }
+  /* cells fade in column by column */
+  @media (prefers-reduced-motion: no-preference) {
+    .grid :global(i:not(.pad)) {
+      animation: cell-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+      animation-delay: calc(var(--c, 0) * 14ms);
+    }
+  }
+  @keyframes cell-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.6);
+    }
+  }
+
+  :global(.gh .l0) {
+    background: #252525;
+  }
+  :global(.gh .l1) {
+    background: #3d3d3c;
+  }
+  :global(.gh .l2) {
+    background: #6b6b69;
+  }
+  :global(.gh .l3) {
+    background: #a5a5a2;
+  }
+  :global(.gh .l4) {
+    background: #ececea;
+  }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .fallback {
+    color: var(--text-2);
+    font-size: 14px;
+  }
+  .fallback a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 640px) {
+    .intro {
+      margin-top: -20px;
+    }
+    .stats {
+      grid-template-columns: 1fr 1fr;
+    }
+    .stats > div:first-child {
+      grid-column: 1 / -1;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .stats > div:nth-child(2) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .months,
+    .grid {
+      --gap: 2px;
+    }
+  }
+</style>

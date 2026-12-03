@@ -1,0 +1,58 @@
+---
+// Dotted world map, generated at build time. Monochrome, one pin.
+import DottedMap from 'dotted-map';
+import { site } from '../config/site';
+
+const map = new DottedMap({ height: 52, grid: 'diagonal' });
+map.addPin({
+  lat: site.coordinates.lat,
+  lng: site.coordinates.lng,
+  svgOptions: { color: '#ececea', radius: 0.55 },
+});
+const svg = map.getSVG({ radius: 0.24, color: '#3a3a39', shape: 'circle', backgroundColor: 'transparent' });
+// pin position as a percentage, for the label + pulse
+const pin = map.getPin({ lat: site.coordinates.lat, lng: site.coordinates.lng });
+const { width, height } = map.image;
+const left = pin ? (pin.x / width) * 100 : 70;
+const top = pin ? (pin.y / height) * 100 : 40;
+---
+
+<figure class="map" aria-label={`Dotted world map with a marker on ${site.location}`}>
+  <div class="art" set:html={svg} />
+  <span class="pin" style={`left:${left}%;top:${top}%`} aria-hidden="true"></span>
+  <figcaption class="tag mono" style={`left:${left}%;top:${top}%`}>{site.location}</figcaption>
+</figure>
+
+<style>
+  .map {
+    position: relative;
+    margin: 0;
+    width: 100%;
+  }
+  .art :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+  .pin {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border: 1px solid rgba(236, 236, 234, 0.4);
+    border-radius: 50%;
+  }
+  .tag {
+    position: absolute;
+    transform: translate(14px, -50%);
+    font-size: 12px;
+    white-space: nowrap;
+    color: var(--text-2);
+    background: var(--bg);
+    padding: 1px 6px;
+  }
+  @media (max-width: 640px) {
+    .tag {
+      transform: translate(-50%, 12px);
+    }
+  }
+</style>

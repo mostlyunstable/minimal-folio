@@ -1,0 +1,180 @@
+---
+import Icon from './Icon.astro';
+import { site, githubUrl } from '../config/site';
+import { navItems, href } from '../data/nav';
+---
+
+<header class="mbar">
+  <a class="who" href="/#home">
+    <img src={site.photo} alt="" width="32" height="32" decoding="async" />
+    <span>
+      <strong>{site.name}</strong>
+      <small>{site.role}</small>
+    </span>
+  </a>
+  <button class="toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+    <span class="sr-only">Open menu</span>
+    <span class="i-open"><Icon name="menu" size={20} /></span>
+    <span class="i-close"><Icon name="close" size={20} /></span>
+  </button>
+</header>
+
+<div class="sheet" id="mobile-menu" hidden>
+  <nav aria-label="Sections">
+    <ul>
+      {
+        navItems.map((item, i) => (
+          <li>
+            <a href={href(item.id)} data-menu-link>
+              <span class="n">{String(i + 1).padStart(2, '0')}</span>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="meta">
+    {site.availability && <p><span class="dot"></span>{site.availability}</p>}
+    <p>{site.location}</p>
+    <p><a href={githubUrl} target="_blank" rel="noopener">github.com/{site.githubUsername}</a></p>
+  </div>
+</div>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const sheet = document.getElementById('mobile-menu');
+  if (btn && sheet) {
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      sheet.hidden = !open;
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    sheet.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => set(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !sheet.hidden) {
+        set(false);
+        btn.focus();
+      }
+    });
+    matchMedia('(min-width: 961px)').addEventListener('change', (e) => e.matches && set(false));
+  }
+</script>
+
+<style>
+  .mbar,
+  .sheet {
+    display: none;
+  }
+  @media (max-width: 960px) {
+    .mbar {
+      display: flex;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 56px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--gutter);
+      background: var(--paper);
+      color: var(--ink);
+      border-bottom: 1px solid var(--paper-line);
+    }
+    .who {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .who img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+    }
+    .who span {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .who strong {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .who small {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .toggle {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--paper-line);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .i-close,
+    [aria-expanded='true'] .i-open {
+      display: none;
+    }
+    [aria-expanded='true'] .i-close {
+      display: block;
+    }
+
+    .sheet:not([hidden]) {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      inset: 56px 0 0 0;
+      z-index: 29;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 24px var(--gutter) 32px;
+      overflow-y: auto;
+    }
+    .sheet ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .sheet li a {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      padding: 10px 0;
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      border-bottom: 1px solid var(--paper-line);
+    }
+    .n {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--ink-2);
+    }
+    .meta {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--ink-2);
+      padding-top: 24px;
+    }
+    .meta p {
+      margin: 4px 0;
+    }
+    .dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+  }
+</style>

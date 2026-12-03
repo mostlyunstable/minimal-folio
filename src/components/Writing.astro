@@ -1,0 +1,119 @@
+---
+import { posts } from '../data/content';
+
+const published = posts.filter((p) => p.status === 'published');
+const drafts = posts.filter((p) => p.status === 'draft');
+const fmtDate = (d?: string) =>
+  d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+---
+
+<section class="section writing" id="writing" aria-labelledby="writing-title">
+  <h2 class="section-title" id="writing-title">Writing</h2>
+
+  <div class="list">
+    {
+      published.length > 0 && (
+        <ul class="published">
+          {published.map((p) => (
+            <li>
+              <a href={`/writing/${p.slug}`}>
+                <span class="t">{p.title}</span>
+                {p.date && (
+                  <span class="meta mono">
+                    <time datetime={p.date}>{fmtDate(p.date)}</time>
+                  </span>
+                )}
+                {p.description && <span class="d">{p.description}</span>}
+                <span class="arrow-link">
+                  Read <span class="arrow">→</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {
+      drafts.length > 0 && (
+        <div class="drafts">
+          <p class="label soon">{published.length ? 'Still writing' : 'Coming soon'}</p>
+          <ul>
+            {drafts.map((p) => (
+              <li class="t draft">{p.title}</li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .writing {
+    padding-bottom: clamp(100px, 16vh, 180px);
+  }
+  .list {
+    margin: clamp(56px, 9vh, 96px) 0 0 clamp(0px, 16vw, 200px);
+    max-width: 760px;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .t {
+    display: block;
+    font-size: clamp(26px, 3.2vw, 42px);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.22;
+  }
+  .published li + li {
+    margin-top: 40px;
+  }
+  .published .t {
+    transition: color 0.2s ease;
+  }
+  .published a:hover .t {
+    color: var(--text-2);
+  }
+  .published a {
+    display: block;
+  }
+  .published .meta {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .published .d {
+    display: block;
+    margin: 10px 0 12px;
+    color: var(--text-2);
+    max-width: 560px;
+  }
+  .published a:hover .arrow {
+    transform: translateX(4px);
+  }
+  .published + .drafts {
+    margin-top: 96px;
+  }
+
+  .soon {
+    margin: 0 0 14px;
+    font-size: 14px;
+  }
+  .draft {
+    color: #3f3f3d;
+    padding: 4px 0;
+    transition: color 0.3s ease;
+    cursor: default;
+  }
+  .drafts ul:hover .draft {
+    color: #3f3f3d;
+  }
+  .drafts ul .draft:hover {
+    color: var(--text-2);
+  }
+</style>

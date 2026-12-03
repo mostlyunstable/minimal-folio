@@ -1,0 +1,280 @@
+---
+import { projectGroups, experience } from '../data/content';
+
+let counter = 0;
+const groups = projectGroups.map((g) => ({
+  ...g,
+  items: g.items.map((p) => ({ ...p, n: String(++counter).padStart(2, '0') })),
+}));
+---
+
+<section class="section work" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="section-title" id="work-title">Selected Work</h2>
+      <p class="label">{experience.length} roles · {counter} projects</p>
+    </div>
+
+    <div class="group">
+      <h3 class="label group-title">Experience</h3>
+      <ol class="list">
+        {experience.map((r, i) => (
+          <li class="row job">
+            <span class="n mono" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <div class="body">
+              <h4 class="name">
+                {r.role} <span class="at">at {r.company}</span>
+              </h4>
+              <p class="desc">{r.description}</p>
+            </div>
+            <div class="meta">
+              <p class="cat mono">{r.dates}</p>
+              <p class="kind mono">
+                {r.kind}
+                {r.place && <> · {r.place}</>}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    {
+      groups.map((group) => (
+        <div class="group">
+          <h3 class="label group-title">{group.title}</h3>
+          <ol class="list">
+            {group.items.map((p) => (
+              <li class="row">
+                <a class="hit" href={p.href} target="_blank" rel="noopener">
+                  <span class="sr-only">
+                    {p.name} — {p.linkLabel}
+                  </span>
+                </a>
+                <span class="n mono" aria-hidden="true">
+                  {p.n}
+                </span>
+                <div class="body">
+                  <h4 class="name">{p.name}</h4>
+                  <p class="desc">{p.description}</p>
+                </div>
+                <div class="meta">
+                  <p class="cat mono">{p.category}</p>
+                  {p.tech && p.tech.length > 0 && (
+                    <ul class="tech" aria-label="Technologies">
+                      {p.tech.map((t) => (
+                        <li>{t}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <span class="go arrow-link" aria-hidden="true">
+                    {p.linkLabel} <span class="arrow">→</span>
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  // Feed the cursor position to the row so the light can follow it.
+  if (matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll<HTMLElement>('.work .list').forEach((list) =>
+      list.addEventListener('pointermove', (e) => {
+        const row = (e.target as HTMLElement).closest<HTMLElement>('.row');
+        if (!row) return;
+        const r = row.getBoundingClientRect();
+        row.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        row.style.setProperty('--my', `${e.clientY - r.top}px`);
+      }),
+    );
+  }
+</script>
+
+<style>
+  .group + .group {
+    margin-top: clamp(56px, 8vw, 88px);
+  }
+  .group-title {
+    margin: 0 0 14px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) 240px;
+    gap: 8px 32px;
+    padding: 30px 0 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  /* A soft light that follows the cursor across the row. */
+  .row::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * min(24px, var(--gutter)));
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.05),
+      transparent 65%
+    );
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+  .row::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 1px;
+    width: 100%;
+    background: var(--text-2);
+    transform: scaleX(0);
+    transform-origin: var(--mx, 0) 50%;
+    transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.4, 1);
+    pointer-events: none;
+  }
+  .row:hover::before {
+    opacity: 1;
+  }
+  .row:hover::after,
+  .row:focus-within::after {
+    transform: scaleX(1);
+  }
+  .hit {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .n {
+    font-size: 14px;
+    color: var(--muted);
+    padding-top: 10px;
+    transition: color 0.2s ease;
+  }
+  .name {
+    margin: 0;
+    font-size: clamp(26px, 2.8vw, 36px);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--text-2);
+    transition: color 0.25s ease;
+  }
+  .desc {
+    margin: 12px 0 0;
+    max-width: 560px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #747471;
+    transition: color 0.25s ease;
+  }
+  .meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding-top: 10px;
+  }
+  .cat {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .tech {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tech li {
+    font-family: var(--mono);
+    font-weight: 300;
+    font-size: 12px;
+    color: var(--text-2);
+    border: 1px solid var(--line-strong);
+    padding: 1px 8px;
+  }
+  .at {
+    color: var(--muted);
+    transition: color 0.25s ease;
+  }
+  .job:hover .name,
+  .job:hover .n {
+    color: var(--text);
+  }
+  .row:hover .at {
+    color: var(--text-2);
+  }
+  .kind {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .go {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  .row:hover .name,
+  .row:focus-within .name {
+    color: var(--text);
+  }
+  .row:hover .desc,
+  .row:focus-within .desc {
+    color: #a8a8a5;
+  }
+  .row:hover .n,
+  .row:focus-within .n {
+    color: var(--text);
+  }
+  .row:hover .go,
+  .row:focus-within .go {
+    color: var(--text);
+  }
+  .row:hover .go .arrow,
+  .row:focus-within .go .arrow {
+    transform: translateX(4px);
+  }
+  .hit:focus-visible {
+    outline-offset: -1px;
+  }
+
+  @media (max-width: 860px) {
+    .row {
+      grid-template-columns: 40px minmax(0, 1fr);
+    }
+    .meta {
+      grid-column: 2;
+      padding-top: 6px;
+    }
+  }
+  @media (max-width: 520px) {
+    .row {
+      grid-template-columns: 1fr;
+      padding: 26px 0;
+    }
+    .n {
+      padding-top: 0;
+    }
+    .meta {
+      grid-column: 1;
+    }
+  }
+</style>

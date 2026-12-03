@@ -1,0 +1,198 @@
+---
+import { achievements, totalPrize, inr } from '../data/content';
+---
+
+<section class="section ach" id="achievements" aria-labelledby="ach-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="section-title" id="ach-title">Achievements</h2>
+      <p class="label">
+        {achievements.length} hackathons · <span data-count={totalPrize}>{inr(totalPrize)}</span> in prizes
+      </p>
+    </div>
+
+    <ol class="list">
+      {
+        achievements.map((a, i) => (
+          <li class="row" data-reveal style={`--i:${i}`}>
+            <span class="n mono">{String(i + 1).padStart(2, '0')}</span>
+            <div class="body">
+              <h3 class="title">{a.title}</h3>
+              <p class="inst">{a.institution}</p>
+              {a.date && <p class="extra mono">{a.date}</p>}
+              <p class="links">
+                {a.story && (
+                  <a class="arrow-link" href={`/writing/${a.story}`}>
+                    Read the story <span class="arrow">→</span>
+                  </a>
+                )}
+                {a.certificate && (
+                  <a class="arrow-link" href={a.certificate} target="_blank" rel="noopener">
+                    Certificate <span class="arrow">↗</span>
+                  </a>
+                )}
+              </p>
+            </div>
+            <div class="side">
+              <p class="place">{a.position}</p>
+              {a.prize && (
+                <p class="prize">
+                  <span data-count={a.prize}>{inr(a.prize)}</span>
+                  <span class="label">prize</span>
+                </p>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { inr } from '../data/content';
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const countUp = (el: HTMLElement) => {
+    const target = Number(el.dataset.count);
+    if (reduce || !target) return;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / 1400);
+      const eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = inr(Math.round((target * eased) / 100) * 100);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        e.target.classList.add('in');
+        e.target.querySelectorAll<HTMLElement>('[data-count]').forEach(countUp);
+        if ((e.target as HTMLElement).matches('[data-count]')) countUp(e.target as HTMLElement);
+      }
+    },
+    { rootMargin: '0px 0px -12% 0px' },
+  );
+  document.querySelectorAll('.ach [data-reveal], .ach .section-head [data-count]').forEach((el) => io.observe(el));
+</script>
+
+<style>
+  .list {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: 8px 32px;
+    align-items: start;
+    padding: 40px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .n {
+    font-size: 14px;
+    color: var(--muted);
+    padding-top: 14px;
+  }
+  .title {
+    margin: 0;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .inst {
+    margin: 10px 0 0;
+    color: var(--text-2);
+  }
+  .extra {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .links {
+    margin: 18px 0 0;
+    display: flex;
+    gap: 24px;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    padding-top: 8px;
+  }
+  .place {
+    margin: 0;
+    font-family: var(--pixel);
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    padding: 3px 10px;
+    border: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+  .prize {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: clamp(26px, 2.8vw, 36px);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .prize .label {
+    font-size: 12px;
+    letter-spacing: 0;
+    margin-top: 6px;
+  }
+
+  /* rows slide in one after another */
+  @media (prefers-reduced-motion: no-preference) {
+    .row[data-reveal] {
+      opacity: 0;
+      transform: translateY(24px);
+      transition:
+        opacity 0.7s ease,
+        transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+      transition-delay: calc(var(--i) * 140ms);
+    }
+    .row[data-reveal].in {
+      opacity: 1;
+      transform: none;
+    }
+    .row[data-reveal] .place {
+      transition: background 0.4s ease 0.5s, color 0.4s ease 0.5s;
+    }
+  }
+  .row.in .place {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: 1fr;
+      padding: 32px 0;
+    }
+    .n {
+      padding-top: 0;
+    }
+    .side {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+  }
+</style>

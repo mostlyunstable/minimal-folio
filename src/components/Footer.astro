@@ -1,0 +1,40 @@
+---
+import { site, githubUrl } from '../config/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="foot mono">
+  <a href={githubUrl} target="_blank" rel="noopener" class="tiny" aria-label="GitHub">
+    <svg viewBox="0 0 8 8" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"
+      ><path fill="currentColor" d="M0 1h8v6H0zM1 2v4h6V2z M2 3h1v1H2zM3 4h2v1H3zM5 3h1v1H5z"></path></svg
+    >
+  </a>
+  <p>© {year} · all rights reserved</p>
+  <p>{site.name.toLowerCase()}</p>
+</footer>
+
+<style>
+  .foot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    margin: 0 var(--gutter);
+    max-width: var(--measure);
+    padding: clamp(96px, 14vh, 160px) 0 40px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .foot p {
+    margin: 0;
+  }
+  .tiny {
+    color: var(--text-2);
+    margin-bottom: 16px;
+  }
+  @media (max-width: 640px) {
+    .foot {
+      align-items: flex-start;
+    }
+  }
+</style>

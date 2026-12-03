@@ -1,0 +1,145 @@
+---
+// A small pixel cat, curled up asleep. It wakes (eyes open) while you hover it,
+// or anything around it marked with data-wake.
+interface Props {
+  px?: number; // screen pixels per cat pixel
+  class?: string;
+}
+const { px = 4, class: className } = Astro.props;
+
+// The cat, one character per pixel. Curled up asleep, head on its paws, tail wrapped round.
+// K black fur · H light on its back · W white fur · n nose · e eye · . empty
+const cat = [
+  '...K...K................',
+  '..KK..KKK.....HHHHHH....',
+  '..KKKKKKKK..HHKKKKKKHH..',
+  '.KKKKKKKKKKHKKKKKKKKKKH.',
+  '.KKKKKKKKKKKKKKKKKKKKKKH',
+  '.KeeKKeeKKKKKKKKKKKKKKKK',
+  '.KWWWWWWKKKKKKKKKKKKKKKK',
+  '..WWWnWWWKKKKKKKKKKKKKKK',
+  '...WWWWWKKKKKKKKKKKKKKK.',
+  '..WWWW.WWWKKKKKKKKKKKKK.',
+  '..WWKKKWKKKWKKKWKKKK....',
+];
+const fill: Record<string, string> = { K: '#151515', H: '#4a4a46', W: '#e6e4df', n: '#d98c8c' };
+// The head stays still; everything right of it (the body) breathes.
+const head: string[] = [];
+const body: string[] = [];
+const eyes: { x: number; y: number }[] = [];
+cat.forEach((row, y) =>
+  [...row].forEach((ch, x) => {
+    if (ch === '.') return;
+    if (ch === 'e') return void eyes.push({ x, y });
+    const r = `<rect x="${x}" y="${y}" width="1" height="1" fill="${fill[ch]}"/>`;
+    (x >= 10 ? body : head).push(r);
+  }),
+);
+---
+
+<div class:list={['pixel-cat', className]} style={`--w:${24 * px}px`} aria-hidden="true">
+  <svg viewBox="0 0 24 11" width={24 * px} height={11 * px} shape-rendering="crispEdges">
+    <g class="body" set:html={body.join('')} />
+    <g class="head">
+      <Fragment set:html={head.join('')} />
+      {
+        eyes.map((e) => (
+          <g>
+            <rect class="lid" x={e.x} y={e.y} width="1" height="1" fill="#6e6e6a" />
+            <rect class="open" x={e.x} y={e.y - 1} width="1" height="2" fill="#8fd17a" />
+          </g>
+        ))
+      }
+    </g>
+  </svg>
+  <span class="zz"><i>z</i><i>z</i></span>
+</div>
+
+<style>
+  .pixel-cat {
+    position: relative;
+    width: var(--w);
+    line-height: 0;
+  }
+  svg {
+    display: block;
+    overflow: visible;
+  }
+  .body {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .open {
+    opacity: 0;
+  }
+  .zz {
+    position: absolute;
+    left: 10%;
+    top: -14%;
+    font-family: var(--pixel);
+    font-size: calc(var(--w) / 9.6);
+    line-height: 1;
+    color: var(--ink-2, #9c9c98);
+  }
+  .zz i {
+    position: absolute;
+    font-style: normal;
+    opacity: 0;
+  }
+  .zz i:last-child {
+    font-size: 0.8em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .body {
+      animation: breathe 3.2s steps(1, end) infinite;
+    }
+    .zz i {
+      animation: drift 3.2s linear infinite;
+    }
+    .zz i:last-child {
+      animation-delay: 1.6s;
+    }
+  }
+  @keyframes breathe {
+    0%,
+    55% {
+      transform: scaleY(1);
+    }
+    56%,
+    100% {
+      transform: scaleY(1.09);
+    }
+  }
+  @keyframes drift {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0);
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-0.8em, -1.4em);
+    }
+  }
+
+  /* Awake. */
+  .pixel-cat:hover .lid,
+  :global([data-wake]:hover) .lid {
+    opacity: 0;
+  }
+  .pixel-cat:hover .open,
+  :global([data-wake]:hover) .open {
+    opacity: 1;
+  }
+  .pixel-cat:hover .zz,
+  :global([data-wake]:hover) .zz {
+    display: none;
+  }
+  .pixel-cat:hover .body,
+  :global([data-wake]:hover) .body {
+    animation-play-state: paused;
+  }
+</style>
