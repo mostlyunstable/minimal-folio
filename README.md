@@ -45,5 +45,18 @@ Needs a small backend. See `worker/README.md` (Cloudflare Worker + KV, free tier
 
 ## Deploying
 
-Any static host works (Cloudflare Pages, Vercel, Netlify, GitHub Pages). Set `SITE_URL` (and
-`PUBLIC_GUESTBOOK_API` once the Worker is live) as build environment variables. See `.env.example`.
+Live at https://minimal-folio.mayank-portfolio.workers.dev, served as static files from Cloudflare
+(`wrangler.jsonc`). The guestbook API is https://mayank-guestbook.mayank-portfolio.workers.dev
+(`worker/`). To publish changes:
+
+```bash
+SITE_URL=https://minimal-folio.mayank-portfolio.workers.dev \
+PUBLIC_GUESTBOOK_API=https://mayank-guestbook.mayank-portfolio.workers.dev \
+npm run build && npx wrangler deploy
+```
+
+If you move to a custom domain, change `SITE_URL` above and add the new address to
+`ALLOWED_ORIGIN` in `worker/wrangler.toml`, then run `npx wrangler deploy` inside `worker/`.
+
+Any other static host works too (Vercel, Netlify, GitHub Pages): set `SITE_URL` and
+`PUBLIC_GUESTBOOK_API` as build environment variables. See `.env.example`.

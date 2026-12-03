@@ -1,0 +1,11 @@
+// The portfolio is a static site served from Cloudflare (Workers static assets).
+// Deploy: SITE_URL=https://minimal-folio.mayank-portfolio.workers.dev PUBLIC_GUESTBOOK_API=https://mayank-guestbook.mayank-portfolio.workers.dev npm run build && npx wrangler deploy
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "minimal-folio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

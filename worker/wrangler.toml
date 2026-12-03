@@ -4,8 +4,8 @@ main = "guestbook.js"
 compatibility_date = "2026-12-01"
 
 # Filled in by `npx wrangler kv namespace create GUESTBOOK`.
-kv_namespaces = [{ binding = "GUESTBOOK", id = "REPLACE_WITH_KV_ID" }]
+kv_namespaces = [{ binding = "GUESTBOOK", id = "39011d5faf77478484c7e292a11c8e53" }]
 
 [vars]
 # Sites allowed to post notes, comma separated. Add the live URL once the site is deployed.
-ALLOWED_ORIGIN = "http://localhost:4321"
+ALLOWED_ORIGIN = "https://minimal-folio.mayank-portfolio.workers.dev,http://localhost:4321"
