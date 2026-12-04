@@ -109,7 +109,9 @@ import { site, githubUrl } from '../config/site';
     grid.classList.remove('is-loading');
     // on narrow screens the calendar scrolls; start at the most recent weeks
     const scroller = root!.querySelector<HTMLElement>('.scroller')!;
-    scroller.scrollLeft = scroller.scrollWidth;
+    requestAnimationFrame(() => {
+      scroller.scrollLeft = scroller.scrollWidth;
+    });
   }
 
   async function load() {

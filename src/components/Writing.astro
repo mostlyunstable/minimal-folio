@@ -116,4 +116,19 @@ const fmtDate = (d?: string) =>
   .drafts ul .draft:hover {
     color: var(--text-2);
   }
+
+  @media (max-width: 640px) {
+    .writing {
+      padding-bottom: 72px;
+    }
+    .list {
+      margin: 40px 0 0;
+    }
+    .published li + li {
+      margin-top: 32px;
+    }
+    .published + .drafts {
+      margin-top: 56px;
+    }
+  }
 </style>
