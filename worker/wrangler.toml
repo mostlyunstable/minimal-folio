@@ -8,4 +8,4 @@ kv_namespaces = [{ binding = "GUESTBOOK", id = "39011d5faf77478484c7e292a11c8e53
 
 [vars]
 # Sites allowed to post notes, comma separated. Add the live URL once the site is deployed.
-ALLOWED_ORIGIN = "https://minimal-folio.mayank-portfolio.workers.dev,http://localhost:4321"
+ALLOWED_ORIGIN = "https://www.mayankspace.in,https://mayankspace.in,https://minimal-folio.mayank-portfolio.workers.dev,http://localhost:4321"

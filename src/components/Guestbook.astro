@@ -2,8 +2,8 @@
 import PixelGlobe from './PixelGlobe.astro';
 import RetroLaptop from './RetroLaptop.astro';
 
-// Set PUBLIC_GUESTBOOK_API in .env to connect a backend (see worker/README.md).
-const api = (import.meta.env.PUBLIC_GUESTBOOK_API || '').replace(/\/$/, '');
+// The guestbook backend (worker/). PUBLIC_GUESTBOOK_API overrides it.
+const api = (import.meta.env.PUBLIC_GUESTBOOK_API || 'https://mayank-guestbook.mayank-portfolio.workers.dev').replace(/\/$/, '');
 ---
 
 <section class="section gb" id="guestbook" aria-labelledby="gb-title" data-api={api}>

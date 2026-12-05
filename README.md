@@ -45,18 +45,11 @@ Needs a small backend. See `worker/README.md` (Cloudflare Worker + KV, free tier
 
 ## Deploying
 
-Live at https://minimal-folio.mayank-portfolio.workers.dev, served as static files from Cloudflare
-(`wrangler.jsonc`). The guestbook API is https://mayank-guestbook.mayank-portfolio.workers.dev
-(`worker/`). To publish changes:
+Live at https://www.mayankspace.in, hosted on Vercel: every push to `main` redeploys it.
+The guestbook API is https://mayank-guestbook.mayank-portfolio.workers.dev (Cloudflare Worker, `worker/`).
 
-```bash
-SITE_URL=https://minimal-folio.mayank-portfolio.workers.dev \
-PUBLIC_GUESTBOOK_API=https://mayank-guestbook.mayank-portfolio.workers.dev \
-npm run build && npx wrangler deploy
-```
+Both addresses are the defaults in `astro.config.mjs` and `src/components/Guestbook.astro`, so the
+build needs no environment variables. `SITE_URL` and `PUBLIC_GUESTBOOK_API` override them.
 
-If you move to a custom domain, change `SITE_URL` above and add the new address to
-`ALLOWED_ORIGIN` in `worker/wrangler.toml`, then run `npx wrangler deploy` inside `worker/`.
-
-Any other static host works too (Vercel, Netlify, GitHub Pages): set `SITE_URL` and
-`PUBLIC_GUESTBOOK_API` as build environment variables. See `.env.example`.
+If the domain changes, update those two defaults and add the new address to `ALLOWED_ORIGIN` in
+`worker/wrangler.toml`, then run `npx wrangler deploy` inside `worker/`.
