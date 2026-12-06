@@ -17,20 +17,12 @@ npm run build    # static output in dist/
 | Projects, achievements, writing | `src/data/content.ts` |
 | Sidebar / menu sections | `src/data/nav.ts` |
 
-Home (`/`, `src/components/Dashboard.astro`) is a one-screen dashboard: intro, the desk art, a panel
-that flips between Work / Writing / Wins as you scroll, and a strip with local time, status and links. Every other section has its own page (`/work`, `/about`, `/github`,
-`/achievements`, `/writing`, `/guestbook`, `/contact`), plus the stories at `/writing/<slug>`.
-Moving between pages uses the browser's built-in page transition (`@view-transition` in
-`src/styles/global.css`): the sidebar stays still and the content slides in.
-Inner pages open with a numbered serif title (`src/components/PageHead.astro`).
-
-Each role in `src/data/content.ts` can take `links` (e.g. a certificate or the company website); they
-show under that role on the Work timeline.
+Everything lives on one page. The only other pages are the stories at `/writing/<slug>`.
 
 Anything set to `null` or left out is hidden. Nothing on the page is filled in with placeholders.
 
 - **Photo:** currently your GitHub avatar. Put a photo in `public/` (e.g. `public/me.jpg`) and set `photo: '/me.jpg'`.
-- **Email / LinkedIn:** add them in `site.ts` and they appear in the sidebar, menu and contact page.
+- **Email / LinkedIn:** add them in `site.ts` and they appear in the sidebar, menu and contact section.
 - **Writing:** entries with `status: 'draft'` show as "coming soon". A `published` entry with a `slug` and `body`
   gets its own page at `/writing/<slug>`. Lines in `body` starting with `## ` become subheadings, and `facts`
   show as a small row at the top (uncomment `Teams` / `What we built` once you fill them in).
@@ -38,7 +30,7 @@ Anything set to `null` or left out is hidden. Nothing on the page is filled in w
 
 ## GitHub section
 
-Fetched in the browser when the calendar comes into view, with no token:
+Fetched in the browser when the section scrolls into view, with no token:
 
 - profile stats from `api.github.com/users/mostlyunstable` (public repos, followers)
 - the contribution calendar and yearly total from `github-contributions-api.jogruber.de`, a public

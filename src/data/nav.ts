@@ -1,4 +1,4 @@
-// Each section has its own page: '/' for home, '/work' for work, and so on.
+// Sections of the home page. Links are '/#id' so they also work from the story pages.
 export const navItems = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'work', label: 'Work', icon: 'work' },
@@ -9,4 +9,4 @@ export const navItems = [
   { id: 'guestbook', label: 'Guestbook', icon: 'guestbook' },
 ] as const;
 
-export const href = (id: string) => (id === 'home' ? '/' : `/${id}`);
+export const href = (id: string) => `/#${id}`;

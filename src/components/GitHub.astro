@@ -1,15 +1,17 @@
 ---
-import PageHead from './PageHead.astro';
 import { site, githubUrl } from '../config/site';
 ---
 
 <section class="section gh" id="github" aria-labelledby="gh-title" data-user={site.githubUsername}>
   <div class="wrap">
-    <PageHead page="github" title="GitHub" id="gh-title" note="Most of what I build ends up here. This is the real activity from my public profile.">
+    <div class="section-head">
+      <h2 class="section-title" id="gh-title">GitHub</h2>
       <a class="arrow-link" href={githubUrl} target="_blank" rel="noopener"
         >github.com/{site.githubUsername} <span class="arrow">↗</span></a
       >
-    </PageHead>
+    </div>
+
+    <p class="intro">Most of what I build ends up here. This is the real activity from my public profile.</p>
 
     <dl class="stats" aria-live="polite">
       <div><dt class="label">Contributions, last year</dt><dd data-stat="total">—</dd></div>
@@ -166,6 +168,11 @@ import { site, githubUrl } from '../config/site';
 
 
 <style>
+  .intro {
+    margin: -36px 0 48px;
+    max-width: 520px;
+    color: var(--text-2);
+  }
   .stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -297,6 +304,9 @@ import { site, githubUrl } from '../config/site';
   }
 
   @media (max-width: 640px) {
+    .intro {
+      margin-top: -20px;
+    }
     .stats {
       grid-template-columns: 1fr 1fr;
     }

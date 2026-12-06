@@ -1,9 +1,22 @@
 ---
 import Page from '../layouts/Page.astro';
-import Dashboard from '../components/Dashboard.astro';
+import Hero from '../components/Hero.astro';
+import Work from '../components/Work.astro';
+import About from '../components/About.astro';
+import GitHub from '../components/GitHub.astro';
+import Achievements from '../components/Achievements.astro';
+import Writing from '../components/Writing.astro';
+import Guestbook from '../components/Guestbook.astro';
+import Contact from '../components/Contact.astro';
 ---
 
-<!-- Home fits on one screen. Every other section has its own page (see src/data/nav.ts). -->
-<Page section="home" home>
-  <Dashboard />
+<Page>
+  <Hero />
+  <Work />
+  <About />
+  <GitHub />
+  <Achievements />
+  <Writing />
+  <Guestbook />
+  <Contact />
 </Page>

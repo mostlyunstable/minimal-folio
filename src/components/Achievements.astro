@@ -1,15 +1,15 @@
 ---
-import PageHead from './PageHead.astro';
 import { achievements, totalPrize, inr } from '../data/content';
 ---
 
 <section class="section ach" id="achievements" aria-labelledby="ach-title">
   <div class="wrap">
-    <PageHead page="achievements" title="Achievements" id="ach-title" note="Hackathons I've placed in, and the prize money that came with them.">
+    <div class="section-head">
+      <h2 class="section-title" id="ach-title">Achievements</h2>
       <p class="label">
         {achievements.length} hackathons · <span data-count={totalPrize}>{inr(totalPrize)}</span> in prizes
       </p>
-    </PageHead>
+    </div>
 
     <ol class="list">
       {
@@ -17,7 +17,7 @@ import { achievements, totalPrize, inr } from '../data/content';
           <li class="row" data-reveal style={`--i:${i}`}>
             <span class="n mono">{String(i + 1).padStart(2, '0')}</span>
             <div class="body">
-              <h2 class="title">{a.title}</h2>
+              <h3 class="title">{a.title}</h3>
               <p class="inst">{a.institution}</p>
               {a.date && <p class="extra mono">{a.date}</p>}
               <p class="links">

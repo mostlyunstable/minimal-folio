@@ -13,12 +13,11 @@ const links = [
 ---
 
 <section class="section contact" id="contact" aria-labelledby="contact-title">
-  <p class="page-num" aria-hidden="true">/07 · Contact</p>
   <div class="map-wrap"><WorldMap /></div>
 
-  <h1 class="big display" id="contact-title">
+  <h2 class="big display" id="contact-title">
     Have an interesting idea?<br /><span class="dim">Let's build something.</span>
-  </h1>
+  </h2>
 
   <ul class="links">
     <li class="clock" data-clock data-tz="Asia/Kolkata">
@@ -44,8 +43,40 @@ const links = [
 </section>
 
 <script>
-  import { startClocks } from '../scripts/clock';
-  startClocks();
+  // Live clock for where I am, plus how far ahead or behind the visitor that is.
+  const el = document.querySelector<HTMLElement>('[data-clock]');
+  if (el) {
+    const tz = el.dataset.tz!;
+    const nowEl = el.querySelector('[data-now]')!;
+    const diffEl = el.querySelector('[data-diff]')!;
+    const fmt = new Intl.DateTimeFormat('en-IN', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true });
+
+    // Minutes between UTC and a time zone at a given moment.
+    const offset = (d: Date, zone?: string) => {
+      const local = new Date(d.toLocaleString('en-US', zone ? { timeZone: zone } : undefined));
+      const utc = new Date(d.toLocaleString('en-US', { timeZone: 'UTC' }));
+      return Math.round((local.getTime() - utc.getTime()) / 60000);
+    };
+
+    const tick = () => {
+      const d = new Date();
+      nowEl.textContent = fmt.format(d).toUpperCase();
+      const mins = offset(d, tz) - offset(d);
+      if (mins === 0) {
+        diffEl.textContent = 'same time as you';
+      } else {
+        const h = Math.floor(Math.abs(mins) / 60);
+        const m = Math.abs(mins) % 60;
+        diffEl.textContent = `${h ? `${h}h` : ''}${h && m ? ' ' : ''}${m ? `${m}m` : ''} ${mins > 0 ? 'ahead of' : 'behind'} you`;
+      }
+    };
+    tick();
+    // Line up with the start of each minute.
+    setTimeout(() => {
+      tick();
+      setInterval(tick, 60_000);
+    }, 60_000 - (Date.now() % 60_000));
+  }
 </script>
 
 <style>
