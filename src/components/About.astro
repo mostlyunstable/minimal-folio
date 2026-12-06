@@ -1,4 +1,14 @@
 ---
+import { experience, achievements, totalPrize, inr } from '../data/content';
+
+// Every number here comes from the work and achievements data.
+const proof = [
+  { n: '50–100', what: 'leads a day through scraping pipelines I built' },
+  { n: '~40%', what: 'fewer reported production bugs after my UI fixes' },
+  { n: String(experience.length), what: 'internships and freelance roles in 2026' },
+  { n: inr(totalPrize), what: `won at ${achievements.length} hackathons` },
+];
+
 const statement = [
   { text: "I don't build things to make a portfolio look impressive.", tone: 'lit' },
   { text: 'I build things that actually do something.', tone: 'reveal' },
@@ -22,16 +32,32 @@ const split = (s: string) => s.split(' ');
   <div class="editorial wrap">
     <h2 class="label head" id="about-title">A little about me.</h2>
     <div class="copy">
-      <p class="lead">I'm Mayank Kumar, an engineer who enjoys turning ideas into working software.</p>
-      <p>
-        My interests sit where artificial intelligence, backend engineering and automation meet. I like finding
-        out how systems work, connecting different technologies, and building tools that get rid of repetitive
-        work.
+      <p class="lead">
+        I'm Mayank Kumar. I find the work people keep doing by hand, and build the thing that does it for them.
       </p>
-      <p>I've worked on AI applications, automation workflows, web scraping systems, APIs and full-stack products.</p>
+      <p>
+        This year I worked four roles back to back. I built scraping pipelines that bring in 50–100 leads a day,
+        an email tool that writes personal emails and follows up on its own, and a system that keeps track of what
+        competitors are doing.
+      </p>
+      <p>
+        Most of my work sits where AI, backend code and automation meet. I like taking a system apart to see how it
+        works, connecting tools that weren't made to talk to each other, and cutting out the repetitive steps.
+      </p>
+      <dl class="proof">
+        {
+          proof.map((p) => (
+            <div>
+              <dt>{p.n}</dt>
+              <dd class="mono">{p.what}</dd>
+            </div>
+          ))
+        }
+      </dl>
       <p class="now">
         <span class="label">Right now</span>
-        Experimenting with AI, agents, automation infrastructure, and whatever interesting idea catches my attention next.
+        Freelancing, building AI tools and automations for clients, and trying out ideas with AI agents in my own
+        projects.
       </p>
     </div>
   </div>
@@ -108,6 +134,35 @@ const split = (s: string) => s.split(' ');
     font-weight: 500;
     margin-bottom: 1em;
   }
+  /* The numbers: two by two, big figure over a short line of what it means. */
+  .proof {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 2.2em 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .proof div {
+    padding: 22px 20px 22px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .proof div:nth-child(even) {
+    padding-left: 20px;
+    border-left: 1px solid var(--line);
+  }
+  .proof dt {
+    font-size: clamp(32px, 3.2vw, 46px);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .proof dd {
+    margin: 10px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
   .copy .now {
     margin-top: 2em;
     padding-top: 1.2em;
@@ -134,6 +189,15 @@ const split = (s: string) => s.split(' ');
   @media (max-width: 640px) {
     .about {
       padding-top: 72px;
+    }
+    .proof div {
+      padding: 18px 12px 18px 0;
+    }
+    .proof div:nth-child(even) {
+      padding-left: 14px;
+    }
+    .proof dt {
+      font-size: clamp(24px, 8vw, 34px);
     }
   }
 </style>
