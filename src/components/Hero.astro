@@ -22,13 +22,18 @@ import { site } from '../config/site';
 
     <figure class="desk">
       <span class="frame">
-        <img
-          src="/desk.gif"
-          alt="Pixel-art robot typing on a laptop at a desk, with a coffee mug and a sleeping cat"
-          width="762"
-          height="506"
-          decoding="async"
-        />
+        <!-- Animated WebP is about a fifth of the GIF's size; the GIF is the fallback. -->
+        <picture>
+          <source srcset="/desk.webp" type="image/webp" />
+          <img
+            src="/desk.gif"
+            alt="Pixel-art robot typing on a laptop at a desk, with a coffee mug and a sleeping cat"
+            width="762"
+            height="506"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
       </span>
     </figure>
   </div>
@@ -109,7 +114,7 @@ import { site } from '../config/site';
     align-items: center;
     gap: clamp(28px, 3.5vw, 56px);
     max-width: var(--measure);
-    font-size: clamp(36px, 5.6vw, 84px);
+    font-size: clamp(36px, 5.6vw, 116px);
   }
   .statement {
     margin: 0;
@@ -120,7 +125,7 @@ import { site } from '../config/site';
     justify-self: end;
     width: 100%;
     /* Never taller than the three lines beside it. */
-    max-width: min(420px, 4.4em);
+    max-width: min(580px, 4.4em);
   }
   /* Chunky pixel border: stepped corners, no rounding, a hard pixel shadow. */
   .desk {
@@ -144,6 +149,7 @@ import { site } from '../config/site';
       var(--px) var(--px), calc(var(--px) * 2) var(--px)
     );
   }
+  .desk picture,
   .desk img {
     display: block;
     width: 100%;
@@ -175,8 +181,9 @@ import { site } from '../config/site';
 
   .below {
     display: grid;
-    grid-template-columns: minmax(180px, 260px) minmax(0, 460px);
+    grid-template-columns: minmax(180px, 260px) minmax(0, 520px);
     gap: 32px clamp(32px, 6vw, 96px);
+    justify-content: space-between;
     margin-top: clamp(56px, 9vh, 96px);
     max-width: var(--measure);
   }
@@ -252,18 +259,20 @@ import { site } from '../config/site';
       gap: 12px;
       margin-bottom: 24px;
     }
-    .byline,
-    .place {
-      font-size: 13px;
+    /* The phone menu bar already shows the photo and name. */
+    .byline {
+      display: none;
     }
     .place {
+      font-size: 13px;
+      text-align: left;
       white-space: nowrap;
     }
     .place br {
       display: none;
     }
     .statement {
-      font-size: clamp(34px, 10.4vw, 64px);
+      font-size: clamp(26px, 10.4vw, 64px);
       line-height: 1.04;
     }
     .below {

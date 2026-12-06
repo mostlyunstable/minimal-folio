@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import { site, githubUrl } from '../config/site';
+// The headline font: fetched early so the big heading doesn't flash in a fallback font.
+import headlineFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
 
 const { title = site.seo.title, description = site.seo.description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -30,6 +32,7 @@ const jsonLd = {
     <meta name="theme-color" content="#1b1b1b" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={headlineFont} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />

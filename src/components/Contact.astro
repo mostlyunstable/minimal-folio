@@ -84,13 +84,13 @@ const links = [
     padding-bottom: 0;
   }
   .map-wrap {
-    max-width: 780px;
+    max-width: 960px;
     margin: 0 auto clamp(40px, 6vw, 72px);
     opacity: 0.75;
   }
   .big {
     margin: 0;
-    font-size: clamp(42px, 6.2vw, 92px);
+    font-size: clamp(42px, 6.2vw, 116px);
     max-width: var(--measure);
   }
   .big .dim {
@@ -149,6 +149,13 @@ const links = [
   }
 
 
+  @media (pointer: coarse) {
+    .links a {
+      display: inline-block;
+      padding-block: 8px;
+      margin-block: -8px;
+    }
+  }
   @media (max-width: 640px) {
     .links li {
       grid-template-columns: 1fr;

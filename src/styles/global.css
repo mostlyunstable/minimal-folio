@@ -29,7 +29,7 @@
 
   --sidebar-w: 232px;
   --gutter: clamp(20px, 4.2vw, 56px);
-  --measure: 1040px;
+  --measure: 1440px; /* widest the content gets; centred beside the sidebar */
 }
 
 *,
@@ -147,8 +147,10 @@ textarea {
   position: relative;
 }
 
+/* Content is centred in the space beside the sidebar, never wider than --measure. */
 .section {
-  padding: clamp(88px, 13vh, 150px) var(--gutter);
+  --inline: max(var(--gutter), calc((100% - var(--measure)) / 2));
+  padding: clamp(88px, 13vh, 150px) var(--inline);
   position: relative;
 }
 
@@ -193,6 +195,13 @@ textarea {
 }
 .arrow-link:hover .arrow {
   transform: translateX(4px);
+}
+/* Touch screens: a taller tap area around small text links, without moving anything. */
+@media (pointer: coarse) {
+  .arrow-link {
+    padding-block: 11px;
+    margin-block: -11px;
+  }
 }
 
 .pixel-btn {

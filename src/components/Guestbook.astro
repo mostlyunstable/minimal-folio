@@ -353,15 +353,25 @@ const api = (import.meta.env.PUBLIC_GUESTBOOK_API || 'https://mayank-guestbook.m
     .sub {
       max-width: 300px;
     }
+    /* Smaller drawing so the heading is on screen without scrolling past it. */
     .scene :global(.laptop) {
-      --w: 270px;
+      --w: 210px;
+    }
+    .globe-wrap {
+      --size: 88px;
     }
     .scene {
       flex-direction: column;
-      gap: 18px;
+      gap: 12px;
+      margin-bottom: 28px;
     }
     .link {
       flex-direction: column;
+      gap: 5px;
+    }
+    .link i {
+      width: 6px;
+      height: 6px;
     }
     .notes {
       grid-template-columns: 1fr;
