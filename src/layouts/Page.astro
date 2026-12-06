@@ -9,49 +9,31 @@ import { site } from '../config/site';
 interface Props {
   title?: string; // page name, e.g. a story title
   description?: string;
-  section?: string; // nav item to highlight on pages outside the home page
+  section?: string; // nav item to highlight, e.g. 'work'
+  home?: boolean; // the home page: fits one screen, no footer
 }
-const { title, description, section } = Astro.props;
+const { title, description, section, home = false } = Astro.props;
 const fullTitle = title ? `${title} — ${site.name}` : site.seo.title;
 ---
 
 <Base title={fullTitle} description={description}>
   <Sidebar />
   <MobileNav />
-  <div class="canvas" data-section={section}>
+  <div class:list={['canvas', { 'is-home': home }]} data-section={section}>
     <TopNav />
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    {!home && <Footer />}
   </div>
 </Base>
 
 <script>
-  // Highlight the section you're reading in the sidebar + top nav.
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
-  const setActive = (id: string) =>
-    links.forEach((a) => {
-      const on = a.dataset.nav === id;
-      a.classList.toggle('is-active', on);
-      if (on) a.setAttribute('aria-current', 'location');
-      else a.removeAttribute('aria-current');
-    });
-
-  const fixed = document.querySelector<HTMLElement>('.canvas')?.dataset.section;
-  if (fixed) {
-    setActive(fixed);
-  } else {
-    const ids = [...new Set(links.map((a) => a.dataset.nav!))];
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) io.observe(el);
-    });
-  }
+  // Highlight the current page in the sidebar, top nav and mobile menu.
+  const current = document.querySelector<HTMLElement>('.canvas')?.dataset.section;
+  document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) => {
+    const on = a.dataset.nav === current;
+    a.classList.toggle('is-active', on);
+    if (on) a.setAttribute('aria-current', 'page');
+  });
 </script>

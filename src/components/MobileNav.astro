@@ -5,7 +5,7 @@ import { navItems, href } from '../data/nav';
 ---
 
 <header class="mbar">
-  <a class="who" href="/#home">
+  <a class="who" href="/">
     <img src={site.photo} alt="" width="32" height="32" decoding="async" />
     <span>
       <strong>{site.name}</strong>
@@ -32,6 +32,12 @@ import { navItems, href } from '../data/nav';
           </li>
         ))
       }
+      <li>
+        <a href="/contact" data-menu-link>
+          <span class="n">{String(navItems.length + 1).padStart(2, '0')}</span>
+          Contact
+        </a>
+      </li>
     </ul>
   </nav>
   <div class="meta">

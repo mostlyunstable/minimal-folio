@@ -7,13 +7,14 @@ const api = (import.meta.env.PUBLIC_GUESTBOOK_API || 'https://mayank-guestbook.m
 ---
 
 <section class="section gb" id="guestbook" aria-labelledby="gb-title" data-api={api}>
+  <p class="page-num" aria-hidden="true">/06 · Guestbook</p>
   <div class="scene">
     <div class="globe-wrap"><PixelGlobe /></div>
     <div class="link" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <RetroLaptop />
   </div>
 
-  <h2 class="hello" id="gb-title">Hello, World</h2>
+  <h1 class="hello" id="gb-title">Hello, World</h1>
   <p class="sub mono">Notes from everyone who found their way<br class="br" /> to this corner of the internet.</p>
 
   <div class="cta">

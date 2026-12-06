@@ -1,4 +1,5 @@
 ---
+import PageHead from './PageHead.astro';
 import { posts } from '../data/content';
 
 const published = posts.filter((p) => p.status === 'published');
@@ -8,7 +9,7 @@ const fmtDate = (d?: string) =>
 ---
 
 <section class="section writing" id="writing" aria-labelledby="writing-title">
-  <h2 class="section-title" id="writing-title">Writing</h2>
+  <PageHead page="writing" title="Writing" id="writing-title" note="Stories from hackathons and notes on what I'm building." />
 
   <div class="list">
     {
@@ -54,7 +55,7 @@ const fmtDate = (d?: string) =>
     padding-bottom: clamp(100px, 16vh, 180px);
   }
   .list {
-    margin: clamp(56px, 9vh, 96px) 0 0 clamp(0px, 16vw, 200px);
+    margin: 0 0 0 clamp(0px, 16vw, 200px);
     max-width: 760px;
   }
   ul {
@@ -122,7 +123,7 @@ const fmtDate = (d?: string) =>
       padding-bottom: 72px;
     }
     .list {
-      margin: 40px 0 0;
+      margin: 0;
     }
     .published li + li {
       margin-top: 32px;

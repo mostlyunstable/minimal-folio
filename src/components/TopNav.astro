@@ -12,21 +12,21 @@ const links = [
 <header class="topnav" aria-label="Quick links">
   <nav class="row">
     <div class="left">
-      <a class="mark" href="/#home" aria-label="Back to top">
+      <a class="mark" href="/" aria-label="Home">
         <svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"
           ><path fill="currentColor" d="M0 1h8v6H0zM1 2v4h6V2z M2 3h1v1H2zM3 4h2v1H3zM5 3h1v1H5z"></path></svg
         >
       </a>
       {
         links.map((l) => (
-          <a href={`/#${l.id}`} data-nav={l.id}>
+          <a href={`/${l.id}`} data-nav={l.id}>
             {l.label}
           </a>
         ))
       }
     </div>
     <div class="right">
-      <a href="/#contact"><Icon name="mail" size={15} />Get in Touch</a>
+      <a href="/contact" data-nav="contact"><Icon name="mail" size={15} />Get in Touch</a>
       <a href={githubUrl} target="_blank" rel="noopener"><Icon name="github" size={15} />GitHub</a>
     </div>
   </nav>

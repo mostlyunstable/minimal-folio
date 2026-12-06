@@ -21,6 +21,9 @@ export type Role = {
   kind: string; // Internship, Freelance, …
   place?: string;
   description: string;
+  tags?: string[]; // what the work involved; shown as small chips
+  // Proof, e.g. { label: 'Certificate', href: '…' } or { label: 'Website', href: '…' }.
+  links?: { label: string; href: string }[];
 };
 
 // Newest first.
@@ -33,6 +36,7 @@ export const experience: Role[] = [
     place: 'Remote',
     description:
       'Built scraping and ingestion pipelines that handled 50–100 leads a day, and a Gmail outreach tool using the OpenAI API and Gmail OAuth that wrote personal emails and sent follow-up reminders on its own.',
+    tags: ['Scraping', 'Data pipelines', 'OpenAI API', 'Gmail OAuth', 'Outreach automation'],
   },
   {
     role: 'Automation Engineer',
@@ -42,6 +46,7 @@ export const experience: Role[] = [
     place: 'Remote',
     description:
       'Built a system that keeps an eye on competitors: their pricing, services and market moves. Also set up the KPI framework and planned the dashboard, from where each number comes from to how it is defined.',
+    tags: ['Competitor tracking', 'KPI framework', 'Dashboard planning'],
   },
   {
     role: 'Web Developer',
@@ -51,6 +56,7 @@ export const experience: Role[] = [
     place: 'Remote / Hybrid',
     description:
       'Worked on the frontend and backend of three live client and internal sites with HTML, CSS, JavaScript and Flask. My UI fixes cut reported production bugs by about 40%.',
+    tags: ['HTML', 'CSS', 'JavaScript', 'Flask'],
   },
   {
     role: 'AI Engineer',
@@ -59,6 +65,7 @@ export const experience: Role[] = [
     kind: 'Freelance',
     description:
       'Reviewed AI responses across 50+ structured prompts, and built scraping and automation workflows to collect training data.',
+    tags: ['AI evaluation', 'Scraping', 'Automation'],
   },
 ];
 

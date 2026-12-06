@@ -15,7 +15,7 @@ const fmtDate = (d?: string) =>
 
 <Page title={post.title} description={post.description} section="writing">
   <article class="section post">
-    <a class="arrow-link back" href="/#writing"><span class="arrow">←</span> Writing</a>
+    <a class="arrow-link back" href="/writing"><span class="arrow">←</span> Writing</a>
 
     <h1 class="title">{post.title}</h1>
     {post.date && <p class="date mono"><time datetime={post.date}>{fmtDate(post.date)}</time></p>}
